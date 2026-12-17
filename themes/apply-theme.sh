@@ -35,10 +35,18 @@ source "$PALETTE_FILE"
 
 hex_strip() { printf '%s' "${1#\#}"; }
 
+# Escritura atómica: evita que Hyprland/Waybar/Kitty lean archivos vacíos o a medias
+write_atomic() {
+    local target="$1"
+    local tmp="${target}.tmp.$$"
+    cat > "$tmp"
+    mv -f "$tmp" "$target"
+}
+
 # -----------------------------------------------------------------------------
 # 1. Hyprland colors.conf
 # -----------------------------------------------------------------------------
-cat > "$DOTFILES/hypr/colors.conf" <<EOF
+write_atomic "$DOTFILES/hypr/colors.conf" <<EOF
 # Generado automáticamente por themes/apply-theme.sh — Tema: $THEME_NAME
 \$theme_name = $THEME_NAME
 \$bg = rgb($(hex_strip "$BG"))
@@ -57,7 +65,7 @@ EOF
 # -----------------------------------------------------------------------------
 # 2. Waybar colors.css (@define-color tokens)
 # -----------------------------------------------------------------------------
-cat > "$DOTFILES/waybar/colors.css" <<EOF
+write_atomic "$DOTFILES/waybar/colors.css" <<EOF
 /* Generado automáticamente por themes/apply-theme.sh — Tema: $THEME_NAME */
 @define-color bg ${BG};
 @define-color bg_alt ${BG_ALT};
@@ -85,7 +93,7 @@ EOF
 # -----------------------------------------------------------------------------
 # 3. Kitty colors.conf
 # -----------------------------------------------------------------------------
-cat > "$DOTFILES/kitty/colors.conf" <<EOF
+write_atomic "$DOTFILES/kitty/colors.conf" <<EOF
 # Generado automáticamente por themes/apply-theme.sh — Tema: $THEME_NAME
 background            ${BG}
 foreground            ${FG}
@@ -125,7 +133,7 @@ EOF
 # -----------------------------------------------------------------------------
 # 4. Rofi colors.rasi + Power Menu colors.rasi
 # -----------------------------------------------------------------------------
-cat > "$DOTFILES/rofi/colors.rasi" <<EOF
+write_atomic "$DOTFILES/rofi/colors.rasi" <<EOF
 /* Generado automáticamente por themes/apply-theme.sh — Tema: $THEME_NAME */
 * {
     bg:          ${BG}eb;
@@ -143,7 +151,7 @@ cat > "$DOTFILES/rofi/colors.rasi" <<EOF
 EOF
 
 if [ -d "$DOTFILES/waybar/scripts/power-menu/shared" ]; then
-    cat > "$DOTFILES/waybar/scripts/power-menu/shared/colors.rasi" <<EOF
+    write_atomic "$DOTFILES/waybar/scripts/power-menu/shared/colors.rasi" <<EOF
 * {
     background:     ${BG}f0;
     background-alt: ${SURFACE}f0;
@@ -159,7 +167,7 @@ fi
 # 5. Dunst (notificaciones minimalistas con la paleta activa)
 # -----------------------------------------------------------------------------
 mkdir -p "$DOTFILES/dunst"
-cat > "$DOTFILES/dunst/dunstrc" <<EOF
+write_atomic "$DOTFILES/dunst/dunstrc" <<EOF
 # Generado automáticamente por themes/apply-theme.sh — Tema: $THEME_NAME
 [global]
     monitor = 0
@@ -176,7 +184,7 @@ cat > "$DOTFILES/dunst/dunstrc" <<EOF
     progress_bar_frame_width = 0
     progress_bar_min_width = 160
     progress_bar_max_width = 320
-    progress_bar_corner_radius = 4
+    progress_bar_corner_radius = 3
 
     indicate_hidden = yes
     transparency = 8
@@ -239,7 +247,7 @@ EOF
 # 6. Tmux colors.conf
 # -----------------------------------------------------------------------------
 mkdir -p "$DOTFILES/tmux"
-cat > "$DOTFILES/tmux/colors.conf" <<EOF
+write_atomic "$DOTFILES/tmux/colors.conf" <<EOF
 # Generado automáticamente por themes/apply-theme.sh — Tema: $THEME_NAME
 set -g @theme_bg "${BG}"
 set -g @theme_bg_alt "${BG_ALT}"
@@ -268,7 +276,7 @@ EOF
 # -----------------------------------------------------------------------------
 # 7. Hyprlock colors.conf (sourced desde hyprlock.conf)
 # -----------------------------------------------------------------------------
-cat > "$DOTFILES/hypr/hyprlock-colors.conf" <<EOF
+write_atomic "$DOTFILES/hypr/hyprlock-colors.conf" <<EOF
 # Generado automáticamente por themes/apply-theme.sh — Tema: $THEME_NAME
 \$lock_bg = rgba($(hex_strip "$BG")ff)
 \$lock_inner = rgba($(hex_strip "$BG")e0)
@@ -301,7 +309,7 @@ fi
 # 9. Fastfetch (config compacto para 1366x768 con colores de la paleta)
 # -----------------------------------------------------------------------------
 mkdir -p "$DOTFILES/fastfetch"
-cat > "$DOTFILES/fastfetch/config.jsonc" <<EOF
+write_atomic "$DOTFILES/fastfetch/config.jsonc" <<EOF
 // Generado automáticamente por themes/apply-theme.sh — Tema: $THEME_NAME
 {
   "\$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
@@ -361,7 +369,7 @@ EOF
 # 10. Btop (tema sincronizado con la paleta activa)
 # -----------------------------------------------------------------------------
 mkdir -p "$DOTFILES/btop/themes"
-cat > "$DOTFILES/btop/themes/dotfiles.theme" <<EOF
+write_atomic "$DOTFILES/btop/themes/dotfiles.theme" <<EOF
 # Generado automáticamente por themes/apply-theme.sh — Tema: $THEME_NAME
 theme[main_bg]="${BG}"
 theme[main_fg]="${FG}"
@@ -425,7 +433,7 @@ fi
 # 11. GTK3 / GTK4 acentos de color suaves (compatible con Adwaita-dark)
 # -----------------------------------------------------------------------------
 mkdir -p "$DOTFILES/gtk"
-cat > "$DOTFILES/gtk/gtk.css" <<EOF
+write_atomic "$DOTFILES/gtk/gtk.css" <<EOF
 /* Generado automáticamente por themes/apply-theme.sh — Tema: $THEME_NAME */
 @define-color accent_color ${ACCENT};
 @define-color accent_bg_color ${ACCENT_ALT};
@@ -456,10 +464,15 @@ if [ "$NO_RELOAD" != "--no-reload" ]; then
         pkill -USR1 kitty 2>/dev/null || true
     fi
 
-    # Dunst
+    # Dunst (recarga en vivo sin cortar DBus si dunstctl está disponible)
     if pgrep -x dunst >/dev/null 2>&1; then
-        pkill -x dunst 2>/dev/null || true
-        nohup dunst >/dev/null 2>&1 &
+        if command -v dunstctl >/dev/null 2>&1; then
+            dunstctl reload >/dev/null 2>&1 || true
+        else
+            pkill -x dunst 2>/dev/null || true
+            nohup dunst >/dev/null 2>&1 &
+            sleep 0.2
+        fi
     fi
 
     # Tmux
@@ -474,7 +487,7 @@ if [ "$NO_RELOAD" != "--no-reload" ]; then
 
     # Notificación de confirmación
     if command -v notify-send >/dev/null 2>&1 && [ -n "${WAYLAND_DISPLAY:-}" ]; then
-        notify-send -u low -i preferences-desktop-theme "Tema aplicado: $THEME_NAME" "$THEME_DESC"
+        notify-send -u low -i preferences-desktop-theme "Tema aplicado: $THEME_NAME" "$THEME_DESC" >/dev/null 2>&1 || true
     fi
 fi
 
