@@ -1,14 +1,14 @@
-/* Generado automáticamente por themes/apply-theme.sh — Tema: Midnight Purple */
+/* Generado automáticamente por themes/apply-theme.sh — Tema: Tokyo Night */
 * {
-    bg:          #13111ceb;
-    bg-solid:    #13111c;
-    bg-alt:      #1f1b2cf2;
-    surface:     #292138f2;
-    fg:          #e5ddf2;
-    fg-dim:      #988bb4;
-    fg-muted:    #6b5b88;
-    accent:      #c084fc;
-    accent-alt:  #a855f7;
-    secondary:   #818cf8;
-    urgent:      #f43f5e;
+    bg:          #1a1b26eb;
+    bg-solid:    #1a1b26;
+    bg-alt:      #16161ef2;
+    surface:     #24283bf2;
+    fg:          #c0caf5;
+    fg-dim:      #9aa5ce;
+    fg-muted:    #565f89;
+    accent:      #7aa2f7;
+    accent-alt:  #bb9af7;
+    secondary:   #7dcfff;
+    urgent:      #f7768e;
 }

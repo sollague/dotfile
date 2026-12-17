@@ -196,6 +196,5 @@ sudo bash ~/dotfiles/apply-opt.sh
 | `<leader>db` / `<leader>dB` | Normal | DAP: Breakpoint / Breakpoint condicional |
 | `<leader>du` | Normal | DAP: Mostrar / ocultar interfaz (`dapui`) |
 | `<leader>dr` / `<leader>dl` / `<leader>dt` | Normal | DAP: REPL / Ejecutar último / Terminar |
-| `Alt + f` | Insert | Aceptar sugerencia de `neocodeium` |
 
 *(Los atajos propios de NvChad —Telescope, NvimTree, buffers, terminal flotante, LSP— se mantienen activos por defecto).*

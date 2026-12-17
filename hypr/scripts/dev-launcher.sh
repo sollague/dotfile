@@ -17,17 +17,20 @@ open_tmux_project() {
     local session
     session="$(printf '%s' "$raw_name" | tr -cs 'A-Za-z0-9_-' '_')"
 
-    kitty --title "dev: $raw_name" -e bash -lc "
-        if ! tmux has-session -t '$session' 2>/dev/null; then
-            tmux new-session -d -s '$session' -c '$dir' -n editor
-            tmux new-window -t '$session:2' -c '$dir' -n dev
-            tmux split-window -h -t '$session:2' -c '$dir'
-            tmux new-window -t '$session:3' -c '$dir' -n git
-            tmux send-keys -t '$session:1' 'nvim .' C-m
-            tmux select-window -t '$session:1'
+    kitty --detach --directory "$dir" --title "dev: $raw_name" -- bash --noprofile --norc -c '
+        session="$1"
+        dir="$2"
+        export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+        if ! tmux has-session -t "$session" 2>/dev/null; then
+            tmux new-session -d -s "$session" -c "$dir" -n editor
+            tmux new-window -t "$session:2" -c "$dir" -n dev
+            tmux split-window -h -t "$session:2" -c "$dir"
+            tmux new-window -t "$session:3" -c "$dir" -n git
+            tmux send-keys -t "$session:1" "nvim ." C-m
+            tmux select-window -t "$session:1"
         fi
-        exec tmux attach -t '$session'
-    " >/dev/null 2>&1 &
+        exec tmux attach -t "$session"
+    ' _ "$session" "$dir"
 }
 
 ITEMS=(
@@ -78,14 +81,14 @@ case "$CHOSEN" in
         exec "$DOTFILES/hypr/scripts/zen-mode.sh"
         ;;
     "  Cloud & Docker: Panel en Kitty")
-        kitty --title "Cloud & Docker" -e bash -lc '
+        kitty --detach --title "Cloud & Docker" -- bash --noprofile --norc -c '
             echo "=== Docker Status ==="
             docker ps -a 2>/dev/null || echo "Docker daemon no activo (usa: sudo systemctl start docker)"
             echo ""
             echo "=== Puertos escuchando ==="
             ss -tulpn 2>/dev/null | head -n 15
             exec zsh
-        ' >/dev/null 2>&1 &
+        '
         ;;
     "  Ver todos los atajos de Hyprland")
         exec "$DOTFILES/hypr/scripts/keybinds-help.sh"
@@ -101,7 +104,7 @@ case "$CHOSEN" in
         if [ "$kind" = "tmux" ]; then
             open_tmux_project "$dir"
         else
-            code "$dir" >/dev/null 2>&1 &
+            setsid -f code "$dir" </dev/null >/dev/null 2>&1
         fi
         ;;
 esac

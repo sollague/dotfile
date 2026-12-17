@@ -10,7 +10,7 @@ M.base46 = {
   transparency = false,
   integrations = { "gitsigns" },
   hl_override = {
-    NvDashAscii = {fg = "#c084fc"}
+    NvDashAscii = {fg = "#7aa2f7"}
   }
 }
 

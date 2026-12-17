@@ -11,4 +11,4 @@ configuration {
     sorting-method: "fzf";
 }
 
-@theme "./modern.rasi"
+@theme "./omori.rasi"

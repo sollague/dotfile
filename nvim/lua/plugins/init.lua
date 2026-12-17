@@ -76,20 +76,6 @@ return {
   },
     
   {
-    "monkoose/neocodeium",
-    event = "VeryLazy",
-    config = function()
-      local neocodeium = require("neocodeium")
-      neocodeium.setup({
-      })
-      
-      vim.keymap.set("i", "<A-f>", function()
-        neocodeium.accept()
-      end)
-    end,
-  },
-
-  {
     "sindrets/diffview.nvim",
     cmd = {
       "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory",
