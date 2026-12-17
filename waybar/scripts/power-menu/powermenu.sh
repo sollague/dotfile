@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Current Theme
-dir="~/.config/waybar/scripts/power-menu/"
+dir="$HOME/.config/waybar/scripts/power-menu"
 theme='style'
 
 # CMDs
@@ -68,8 +68,10 @@ run_cmd() {
         i3-msg exit
       elif [[ "$DESKTOP_SESSION" == 'plasma' ]]; then
         qdbus org.kde.ksmserver /KSMServer logout 0 0 0
-      elif [[ "$DESKTOP_SESSION" == 'Hyprland' ]]; then
-        hyprctl dispatch 'hl.dsp.exit()'
+      elif [[ "$DESKTOP_SESSION" == 'Hyprland' || "$XDG_CURRENT_DESKTOP" == 'Hyprland' ]]; then
+        hyprctl dispatch exit
+      elif [[ "$DESKTOP_SESSION" == 'sway' || "$XDG_CURRENT_DESKTOP" == 'sway' ]]; then
+        swaymsg exit
       fi
     fi
   else
@@ -87,7 +89,11 @@ case $chosen in
     run_cmd --reboot
     ;;
   $lock)
-    swaylock
+    if command -v hyprlock >/dev/null 2>&1; then
+      hyprlock
+    elif command -v swaylock >/dev/null 2>&1; then
+      swaylock
+    fi
     ;;
   $suspend)
     run_cmd --suspend

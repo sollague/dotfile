@@ -6,11 +6,11 @@
 local M = {}
 
 M.base46 = {
-	theme = "eink",
+  theme = "tokyonight",
   transparency = false,
   integrations = { "gitsigns" },
   hl_override = {
-    NvDashAscii = {fg = "#333333"}
+    NvDashAscii = {fg = "#c084fc"}
   }
 }
 

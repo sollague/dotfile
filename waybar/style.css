@@ -1,131 +1,302 @@
+/* =============================================================================
+ * Waybar — Modular & Theme-Driven (importa variables de colors.css)
+ * ============================================================================= */
+@import "colors.css";
+
 * {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 14px;
-  font-weight: bold;
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", "Font Awesome 6 Free", "Font Awesome 6 Brands", monospace;
+  font-size: 12px;
+  font-weight: 600;
   border: none;
-  border-radius: 0px;
-  box-shadow: none;
-  text-shadow: none;
-  background: transparent;
-  color: #1e1e1e;
+  border-radius: 0;
+  min-height: 0;
 }
 
 window#waybar {
-  background-color: transparent;
-  border: none;
-  box-shadow: none;
+  background-color: @wb_bg;
+  border: 1px solid @wb_border;
+  border-radius: 10px;
+  color: @fg;
 }
 
 window#waybar > box {
-  background-color: transparent;
-  border: none;
-  box-shadow: none;
-  margin: 0;
-  padding: 0;
-}
-
-.modules-left,
-.modules-right,
-.modules-center {
-  margin: 0 10px;
-}
-
-#workspaces {
-  margin: 0;
-  padding: 0;
-}
-
-#cpu,
-#memory {
-  margin: 0 6px;
-  padding: 0;
-  color: #1e1e1e;
-}
-
-#cpu:hover,
-#memory:hover {
-  color: #000000;
-}
-
-#workspaces button {
-  color: #7c7c7c;
-  padding: 0 4px;
-  margin: 0 2px;
   background: transparent;
-  border-radius: 0px;
+  padding: 0 6px;
 }
 
-#workspaces button.active {
-  color: #000000;
-  font-weight: 900;
-}
-
-#workspaces button:hover {
-  color: #000000;
-}
-
-#clock {
-  color: #000000;
-  font-weight: 800;
-  letter-spacing: 1px;
-  margin-left: 18px;
-  margin-right: 18px;
-}
-
+/* --- Módulos limpios sin bordes dobles --- */
+#workspaces,
+#cpu,
+#temperature,
+#memory,
+#mpris,
+#clock,
+#custom-pomodoro,
+#privacy,
 #tray,
-#language,
+#idle_inhibitor,
+#power-profiles-daemon,
 #pulseaudio,
 #backlight,
 #battery,
+#bluetooth,
 #network,
 #custom-power-menu {
-  margin: 0 6px;
-  padding: 0;
-  color: #1e1e1e;
+  background: transparent;
+  color: @fg;
+  padding: 2px 8px;
+  margin: 4px 1px;
+  border-radius: 7px;
 }
 
+#cpu:hover,
+#temperature:hover,
+#memory:hover,
+#mpris:hover,
+#clock:hover,
+#custom-pomodoro:hover,
+#idle_inhibitor:hover,
+#power-profiles-daemon:hover,
 #pulseaudio:hover,
 #backlight:hover,
 #battery:hover,
-#network:hover,
-#language:hover {
-  color: #000000;
+#bluetooth:hover,
+#network:hover {
+  background-color: @wb_hover;
+  color: @accent;
+}
+
+/* --- Workspaces minimalistas --- */
+#workspaces {
+  padding: 0 2px;
+  margin-right: 4px;
+}
+
+#workspaces button {
+  color: @fg_muted;
+  padding: 1px 7px;
+  margin: 0 1px;
+  background: transparent;
+  border-radius: 6px;
+}
+
+#workspaces button:hover {
+  background-color: @wb_hover;
+  color: @fg;
+}
+
+#workspaces button.active {
+  background-color: @wb_active;
+  color: @accent;
+  font-weight: 700;
+}
+
+#workspaces button.urgent {
+  background-color: @wb_urgent_bg;
+  color: @urgent_soft;
+}
+
+/* --- Métricas discretas (izquierda) --- */
+#cpu {
+  color: @fg_dim;
+}
+
+#temperature {
+  color: @secondary;
+}
+
+#temperature.critical {
+  color: @urgent_soft;
+  background-color: @wb_urgent_bg;
+}
+
+#memory {
+  color: @fg_dim;
+}
+
+/* --- Control multimedia --- */
+#mpris {
+  color: @accent;
+  margin-left: 4px;
+  background-color: @wb_hover;
+}
+
+#mpris.paused {
+  color: @fg_muted;
+  background: transparent;
+}
+
+/* --- Reloj limpio y Pomodoro (centro) --- */
+#clock {
+  color: @fg;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  padding: 2px 12px;
+}
+
+#custom-pomodoro {
+  color: @fg_muted;
+  padding: 2px 8px;
+  margin-left: 2px;
+}
+
+#custom-pomodoro.running-focus {
+  color: @accent;
+  background-color: @wb_active;
+  font-weight: 700;
+}
+
+#custom-pomodoro.running-break {
+  color: @green;
+  background-color: @wb_hover;
+  font-weight: 700;
+}
+
+#custom-pomodoro.paused {
+  color: @yellow;
+  background-color: @wb_warn_bg;
+}
+
+/* --- Privacidad --- */
+#privacy {
+  padding: 2px 6px;
+}
+
+#privacy-item {
+  padding: 0 4px;
+  color: @yellow;
+}
+
+#privacy-item.screenshare {
+  color: @urgent;
+}
+
+#privacy-item.audio-in {
+  color: @yellow;
+}
+
+/* --- Modo café --- */
+#idle_inhibitor {
+  color: @fg_muted;
+  padding: 2px 7px;
+}
+
+#idle_inhibitor.activated {
+  color: @yellow;
+  background-color: @wb_warn_bg;
+}
+
+/* --- Audio y Brillo --- */
+#pulseaudio {
+  color: @accent;
+}
+
+#pulseaudio.muted {
+  color: @fg_muted;
+}
+
+#backlight {
+  color: @secondary;
+}
+
+/* --- Batería --- */
+#battery {
+  color: @accent;
+}
+
+#battery.charging,
+#battery.plugged {
+  color: @green;
+}
+
+#battery.warning:not(.charging) {
+  color: @yellow;
+  background-color: @wb_warn_bg;
 }
 
 #battery.critical:not(.charging) {
-  color: #000000;
-  animation: blink 0.5s steps(2) infinite alternate;
+  color: @urgent_soft;
+  background-color: @wb_urgent_bg;
 }
 
-#network.disconnected,
-#pulseaudio.muted {
-  color: #868686;
+/* --- Perfiles de energía --- */
+#power-profiles-daemon {
+  padding: 2px 8px;
+  color: @accent;
 }
 
+#power-profiles-daemon.performance {
+  color: @urgent;
+}
+
+#power-profiles-daemon.balanced {
+  color: @accent;
+}
+
+#power-profiles-daemon.power-saver {
+  color: @green;
+}
+
+/* --- Bluetooth y Red --- */
+#bluetooth {
+  color: @secondary;
+  padding: 2px 7px;
+}
+
+#bluetooth.connected {
+  color: @accent;
+}
+
+#bluetooth.off,
+#bluetooth.disabled {
+  color: @fg_muted;
+}
+
+#network {
+  color: @cyan;
+}
+
+#network.disconnected {
+  color: @urgent;
+}
+
+/* --- Bandeja del sistema --- */
+#tray {
+  padding: 2px 6px;
+}
+
+#tray > .passive {
+  -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+  -gtk-icon-effect: highlight;
+  background-color: @wb_urgent_bg;
+}
+
+/* --- Botón de apagado --- */
 #custom-power-menu {
-  color: #1e1e1e;
+  color: @urgent;
+  padding: 2px 9px;
+  margin-left: 2px;
+  font-size: 13px;
 }
 
 #custom-power-menu:hover {
-  color: #000000;
+  background-color: @wb_urgent_bg;
+  color: @urgent_soft;
 }
 
+/* --- Tooltips --- */
 tooltip {
-  background-color: #C2C2C2;
-  border: 2px solid #000000;
-  border-radius: 0px;
-  box-shadow: 3px 3px 0px #000000;
+  background-color: @bg_alt;
+  border: 1px solid @accent;
+  border-radius: 8px;
+  padding: 6px;
 }
 
 tooltip label {
-  color: #000000;
-  font-family: "JetBrains Mono", monospace;
+  color: @fg;
+  font-family: "JetBrainsMono Nerd Font", monospace;
   font-size: 12px;
-  font-weight: bold;
-}
-
-@keyframes blink {
-  to {
-    color: #AEAEAE;
-  }
 }

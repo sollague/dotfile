@@ -1,0 +1,14 @@
+/* Generado automáticamente por themes/apply-theme.sh — Tema: Midnight Purple */
+* {
+    bg:          #13111ceb;
+    bg-solid:    #13111c;
+    bg-alt:      #1f1b2cf2;
+    surface:     #292138f2;
+    fg:          #e5ddf2;
+    fg-dim:      #988bb4;
+    fg-muted:    #6b5b88;
+    accent:      #c084fc;
+    accent-alt:  #a855f7;
+    secondary:   #818cf8;
+    urgent:      #f43f5e;
+}

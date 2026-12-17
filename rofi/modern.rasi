@@ -1,0 +1,144 @@
+/* =============================================================================
+ * Rofi Modern — Sincronizado con el motor de temas (colors.rasi)
+ * ============================================================================= */
+@import "./colors.rasi"
+
+* {
+    font: "JetBrainsMono Nerd Font 11";
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0;
+    padding: 0;
+    spacing: 0;
+}
+
+window {
+    transparency: "real";
+    location: center;
+    anchor: center;
+    width: 600px;
+    background-color: @bg;
+    border: 2px solid;
+    border-color: @accent;
+    border-radius: 14px;
+    padding: 16px;
+}
+
+mainbox {
+    spacing: 12px;
+    children: [ inputbar, message, listview, mode-switcher ];
+}
+
+inputbar {
+    background-color: @surface;
+    border-radius: 10px;
+    padding: 10px 14px;
+    spacing: 10px;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    background-color: @accent;
+    text-color: @bg-solid;
+    border-radius: 7px;
+    padding: 4px 10px;
+    font: "JetBrainsMono Nerd Font Bold 10";
+}
+
+entry {
+    placeholder: "Buscar aplicación, comando o herramienta...";
+    placeholder-color: @fg-muted;
+    vertical-align: 0.5;
+    cursor: text;
+}
+
+message {
+    background-color: @bg-alt;
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+
+textbox {
+    text-color: @fg-dim;
+}
+
+listview {
+    columns: 1;
+    lines: 8;
+    fixed-height: false;
+    dynamic: true;
+    scrollbar: false;
+    spacing: 4px;
+}
+
+element {
+    padding: 8px 12px;
+    spacing: 10px;
+    border-radius: 8px;
+    orientation: horizontal;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: transparent;
+    text-color: @fg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: transparent;
+    text-color: @urgent;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: transparent;
+    text-color: @secondary;
+}
+
+element selected.normal {
+    background-color: @surface;
+    border: 1px solid;
+    border-color: @accent;
+    text-color: @accent;
+}
+
+element selected.urgent {
+    background-color: @urgent;
+    text-color: @bg-solid;
+}
+
+element selected.active {
+    background-color: @accent-alt;
+    text-color: @bg-solid;
+}
+
+element-icon {
+    size: 22px;
+    vertical-align: 0.5;
+}
+
+element-text {
+    vertical-align: 0.5;
+    text-color: inherit;
+    highlight: bold;
+}
+
+mode-switcher {
+    spacing: 8px;
+    padding: 4px 0 0 0;
+}
+
+button {
+    padding: 6px 10px;
+    border-radius: 8px;
+    background-color: @bg-alt;
+    text-color: @fg-dim;
+    horizontal-align: 0.5;
+}
+
+button selected {
+    background-color: @accent;
+    text-color: @bg-solid;
+    font: "JetBrainsMono Nerd Font Bold 10";
+}

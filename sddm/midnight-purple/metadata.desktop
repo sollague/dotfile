@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Midnight Purple
+Description=Dark minimalist Qt6 SDDM theme matching Dark Purple / Tokyo Night aesthetic
+Author=sollague
+License=MIT
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=midnight-purple
+Theme-API=2.0
+QtVersion=6

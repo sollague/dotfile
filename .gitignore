@@ -1,9 +1,16 @@
 # Neovim — plugins manejados por lazy.nvim (se restauran con :Lazy sync)
 nvim/pack/
 
-# Archivos de sesión / swap
+# Python bytecode y cachés
+__pycache__/
+*.py[cod]
+
+# Backups, archivos de sesión y temporales
+*.bak
+*.bak.*
 *.swp
 *.swo
+*~
 .DS_Store
 
 # Imagen decorativa pesada de waybar (no es config)

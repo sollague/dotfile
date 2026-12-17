@@ -1,0 +1,22 @@
+/* Generado automáticamente por themes/apply-theme.sh — Tema: Midnight Purple */
+@define-color bg #13111c;
+@define-color bg_alt #1f1b2c;
+@define-color surface #292138;
+@define-color fg #e5ddf2;
+@define-color fg_dim #988bb4;
+@define-color fg_muted #6b5b88;
+@define-color accent #c084fc;
+@define-color accent_alt #a855f7;
+@define-color accent_dark #7c3aed;
+@define-color secondary #818cf8;
+@define-color cyan #2dd4bf;
+@define-color green #4ade80;
+@define-color yellow #facc15;
+@define-color urgent #f43f5e;
+@define-color urgent_soft #fda4af;
+@define-color wb_bg rgba(19, 17, 28, 0.88);
+@define-color wb_border rgba(192, 132, 252, 0.22);
+@define-color wb_hover rgba(192, 132, 252, 0.16);
+@define-color wb_active rgba(168, 85, 247, 0.30);
+@define-color wb_urgent_bg rgba(244, 63, 94, 0.26);
+@define-color wb_warn_bg rgba(250, 204, 21, 0.14);
