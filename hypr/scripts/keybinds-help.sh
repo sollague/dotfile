@@ -8,7 +8,9 @@ set -euo pipefail
 CONF="$HOME/dotfiles/hypr/hyprland.conf"
 [ -f "$CONF" ] || CONF="$HOME/.config/hypr/hyprland.conf"
 
-python3 - "$CONF" <<'PY' | rofi -dmenu -i -p "Atajos Hyprland" -no-custom -theme-str 'window { width: 920px; } listview { lines: 14; }' >/dev/null || true
+ROFI_THEME_STR='window { width: 1040px; } listview { columns: 1; lines: 15; fixed-columns: true; layout: vertical; } element { orientation: horizontal; } element-text { horizontal-align: 0.0; font: "JetBrainsMono Nerd Font 10"; }'
+
+python3 - "$CONF" <<'PY' | rofi -dmenu -i -no-show-icons -p "Atajos Hyprland" -no-custom -theme-str "$ROFI_THEME_STR" >/dev/null || true
 import re
 import sys
 
@@ -19,12 +21,21 @@ rows = []
 bind_re = re.compile(r'^\s*bind[a-z]*\s*=\s*([^,]*),\s*([^,]+),\s*(.+)$')
 comment_re = re.compile(r'^\s*#\s*---\s*(.+?)\s*---\s*$')
 
+
+def clean_section(text, max_len=26):
+    # Quitar aclaraciones entre paréntesis para no empujar la descripción fuera de vista
+    text = re.sub(r'\s*\([^)]*\)', '', text).strip()
+    if len(text) > max_len:
+        return text[: max_len - 1].rstrip() + "…"
+    return text
+
+
 with open(conf_path, "r", encoding="utf-8") as fh:
     for raw in fh:
         line = raw.strip()
         m_sec = comment_re.match(line)
         if m_sec:
-            section = m_sec.group(1)
+            section = clean_section(m_sec.group(1))
             continue
 
         m = bind_re.match(line)
@@ -47,5 +58,5 @@ with open(conf_path, "r", encoding="utf-8") as fh:
         rows.append((combo, section, action))
 
 for combo, sec, action in rows:
-    print(f"{combo:<24} │ {sec:<22} │ {action}")
+    print(f"{combo:<22} │ {sec:<26} │ {action}")
 PY
