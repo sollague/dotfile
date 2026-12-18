@@ -21,6 +21,7 @@
         "custom/pomodoro"
     ],
     "modules-right": [
+        "custom/db-status",
         "privacy",
         "tray",
         "idle_inhibitor",
@@ -207,6 +208,15 @@
         "tooltip-format-ethernet": "Ethernet: {ifname}\nIP: {ipaddr}",
         "on-click": "~/.config/waybar/scripts/rofi-wifi-menu.sh",
         "on-click-right": "nm-connection-editor"
+    },
+
+    "custom/db-status": {
+        "exec": "~/.config/waybar/scripts/db-status.sh",
+        "return-type": "json",
+        "interval": 10,
+        "signal": 9,
+        "on-click": "~/.config/hypr/scripts/dev-launcher.sh --db",
+        "on-click-right": "~/.config/waybar/scripts/db-status.sh --stop-all"
     },
 
     "custom/pomodoro": {

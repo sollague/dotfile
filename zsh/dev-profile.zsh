@@ -159,3 +159,110 @@ alias dcb="docker compose up -d --build"
 alias dprune="docker system prune -f"
 alias k="kubectl"
 alias tf="terraform"
+
+# --- SSH Agent persistente (compartido entre terminales, 1 passphrase por sesión) ---
+if command -v ssh-agent >/dev/null 2>&1; then
+    _ssh_sock="${XDG_RUNTIME_DIR:-/tmp}/ssh-agent.socket"
+    export SSH_AUTH_SOCK="$_ssh_sock"
+    if [ ! -S "$_ssh_sock" ]; then
+        ssh-agent -a "$_ssh_sock" >/dev/null 2>&1
+    else
+        ssh-add -l >/dev/null 2>&1
+        if [ "$?" -eq 2 ]; then
+            rm -f "$_ssh_sock"
+            ssh-agent -a "$_ssh_sock" >/dev/null 2>&1
+        fi
+    fi
+    unset _ssh_sock
+fi
+
+ssh-unlock() {
+    local key="${1:-$HOME/.ssh/id_ed25519}"
+    if [ ! -f "$key" ]; then
+        echo "No se encontró la llave: $key"
+        return 1
+    fi
+    ssh-add "$key"
+}
+
+# --- Bases de datos (atajos CLI sincronizados con Waybar y Polkit) ---
+alias dbmenu="$HOME/dotfiles/hypr/scripts/dev-launcher.sh --db"
+
+_db_resolve_unit() {
+    case "$1" in
+        mysql|mysqld)        echo "mysqld.service" ;;
+        maria|mariadb)       echo "mariadb.service" ;;
+        pg|postgres)         echo "postgresql.service" ;;
+        pg[0-9]*)            echo "postgresql-${1#pg}.service" ;;
+        postgres-[0-9]*)     echo "postgresql-${1#postgres-}.service" ;;
+        redis)               echo "redis.service" ;;
+        valkey)              echo "valkey.service" ;;
+        mongo|mongod)        echo "mongod.service" ;;
+        docker)              echo "docker.service" ;;
+        *.service)           echo "$1" ;;
+        *)                   echo "${1}.service" ;;
+    esac
+}
+
+_db_ctl() {
+    local action="$1"
+    shift
+    if [ "$#" -eq 0 ]; then
+        echo "Uso: db${action} <mysql|pg18|pg19|docker|...>"
+        return 1
+    fi
+    local -a units=()
+    local arg
+    for arg in "$@"; do
+        units+=("$(_db_resolve_unit "$arg")")
+    done
+    if [ -f /etc/polkit-1/rules.d/50-dev-services.rules ]; then
+        systemctl "$action" "${units[@]}"
+    else
+        sudo systemctl "$action" "${units[@]}"
+    fi
+    local rc=$?
+    pkill -RTMIN+9 waybar 2>/dev/null || true
+    return $rc
+}
+
+dbstart()   { _db_ctl start "$@"; }
+dbstop()    { _db_ctl stop "$@"; }
+dbrestart() { _db_ctl restart "$@"; }
+
+dbstatus() {
+    local -a units=()
+    local u
+    for u in mysqld.service mariadb.service postgresql.service redis.service valkey.service mongod.service docker.service; do
+        if [ -f "/usr/lib/systemd/system/$u" ] || [ -f "/etc/systemd/system/$u" ]; then
+            units+=("$u")
+        fi
+    done
+    local f
+    for f in /usr/lib/systemd/system/postgresql-[0-9]*.service(N) /etc/systemd/system/postgresql-[0-9]*.service(N); do
+        u="${f##*/}"
+        (( ${units[(Ie)$u]} )) || units+=("$u")
+    done
+    if [ "${#units[@]}" -eq 0 ]; then
+        echo "No se detectaron servicios de BD instalados."
+        return 0
+    fi
+    local idx=1 seen=0 act="inactive" ena="disabled" line
+    while IFS= read -r line; do
+        if [ -z "$line" ]; then
+            if [ "$seen" -eq 1 ]; then
+                printf "  %-24s  estado: %-12s  arranque: %s\n" "${units[$idx]}" "$act" "$ena"
+                idx=$((idx + 1)); seen=0; act="inactive"; ena="disabled"
+            fi
+            continue
+        fi
+        seen=1
+        case "$line" in
+            ActiveState=*)   act="${line#ActiveState=}" ;;
+            UnitFileState=*) ena="${line#UnitFileState=}" ;;
+        esac
+    done < <(systemctl show --property=ActiveState,UnitFileState "${units[@]}" 2>/dev/null || true)
+    if [ "$seen" -eq 1 ] && [ "$idx" -le "${#units[@]}" ]; then
+        printf "  %-24s  estado: %-12s  arranque: %s\n" "${units[$idx]}" "$act" "$ena"
+    fi
+}
