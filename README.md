@@ -40,7 +40,7 @@ Un único script ([`themes/apply-theme.sh`](themes/apply-theme.sh)) lee una pale
 ## Instalación
 
 ```bash
-git clone git@github.com:wblade-jg/dotfiles.git ~/dotfiles
+git clone git@github.com:sollague/dotfile.git ~/dotfiles
 cd ~/dotfiles
 bash install.sh
 ```
@@ -104,7 +104,8 @@ sudo bash ~/dotfiles/apply-opt.sh
 | Atajo | Acción |
 | :--- | :--- |
 | `SUPER + ALT + T` | Selector visual de temas (paletas + Rofi Moderno/OMORI) |
-| `SUPER + ALT + D` | **Dev Hub**: abrir proyecto en Kitty + Tmux o editor |
+| `SUPER + ALT + D` | **Dev Hub**: proyectos, bases de datos y herramientas cloud |
+| `SUPER + ALT + SHIFT + D` | **Dev Hub (Bases de datos)**: iniciar/detener servicios, consola CLI y logs |
 | `SUPER + ALT + Z` | **Modo Zen**: ocultar barra, gaps y blur |
 | `SUPER + /` / `SUPER + ALT + K` | Buscador interactivo de atajos en Rofi |
 | `SUPER + ALT + P` | Temporizador Pomodoro en Waybar (iniciar/pausar) |
