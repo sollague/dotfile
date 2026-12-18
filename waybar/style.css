@@ -32,6 +32,7 @@ window#waybar > box {
 #mpris,
 #clock,
 #custom-pomodoro,
+#custom-db-status,
 #privacy,
 #tray,
 #idle_inhibitor,
@@ -55,6 +56,7 @@ window#waybar > box {
 #mpris:hover,
 #clock:hover,
 #custom-pomodoro:hover,
+#custom-db-status:hover,
 #idle_inhibitor:hover,
 #power-profiles-daemon:hover,
 #pulseaudio:hover,
@@ -155,6 +157,18 @@ window#waybar > box {
 #custom-pomodoro.paused {
   color: @yellow;
   background-color: @wb_warn_bg;
+}
+
+/* --- Indicador de bases de datos activas --- */
+#custom-db-status.active {
+  color: @green;
+  background-color: @wb_hover;
+  font-weight: 700;
+}
+
+#custom-db-status.inactive {
+  padding: 0;
+  margin: 0;
 }
 
 /* --- Privacidad --- */

@@ -337,19 +337,23 @@ first_two_lines() {
     fi
 }
 
+POLKIT_DEV_RULE="/etc/polkit-1/rules.d/50-dev-services.rules"
+
 run_systemctl_action() {
     local action="$1"
     local label="$2"
     shift 2
     local -a units=("$@")
 
-    if ! command -v pkexec >/dev/null 2>&1; then
+    local raw_err="" rc=0
+    if [ -f "$POLKIT_DEV_RULE" ] && [[ "$action" == "start" || "$action" == "stop" || "$action" == "restart" ]]; then
+        raw_err="$(systemctl "$action" "${units[@]}" 2>&1)" || rc=$?
+    elif command -v pkexec >/dev/null 2>&1; then
+        raw_err="$(pkexec systemctl "$action" "${units[@]}" 2>&1)" || rc=$?
+    else
         notify-send -u critical -h string:x-dunst-stack-tag:devhub-db "Bases de datos" "No se encontró 'pkexec' para solicitar permisos."
         return 1
     fi
-
-    local raw_err="" rc=0
-    raw_err="$(pkexec systemctl "$action" "${units[@]}" 2>&1)" || rc=$?
 
     if [ "$rc" -eq 0 ]; then
         local verb
@@ -362,6 +366,7 @@ run_systemctl_action() {
             *)       verb="actualizado" ;;
         esac
         DB_DIRTY=1
+        pkill -RTMIN+9 waybar 2>/dev/null || true
         notify-send -u normal -h string:x-dunst-stack-tag:devhub-db "Bases de datos" "$label: $verb correctamente."
         return 0
     elif [ "$rc" -eq 126 ] || [ "$rc" -eq 127 ]; then
@@ -369,6 +374,7 @@ run_systemctl_action() {
         return "$rc"
     else
         DB_DIRTY=1
+        pkill -RTMIN+9 waybar 2>/dev/null || true
         local err_msg=""
         [ -n "$raw_err" ] && err_msg="$(first_two_lines "$raw_err")"
         if [ -n "$err_msg" ]; then

@@ -18,12 +18,12 @@ Un único script ([`themes/apply-theme.sh`](themes/apply-theme.sh)) lee una pale
 | :--- | :--- |
 | **`hypr/`** | Configuración de **Hyprland** (`hyprland.conf`), bloqueo **Hyprlock** (con batería dual ThinkPad, música vía `playerctl` e indicador de `CapsLock`), inactividad **Hypridle** y scripts de productividad (`theme-picker`, `dev-launcher`, `zen-mode`, `keybinds-help`, `scratchpad`, `color-picker` con contraste WCAG AA/AAA, `ocr`, `qr-scan`, `screenshot-edit`, `wallpaper-picker`, `monitor-mode`, `night-light`, `battery-notify`). |
 | **`themes/`** | Motor de temas (`apply-theme.sh`), estado activo (`current`) y paletas (`palettes/*.env`). |
-| **`waybar/`** | Barra superior modular con módulos de workspaces, Pomodoro, música (`mediaplayer.py`), clima (`weather.py`), Wi-Fi, Bluetooth y menú de apagado en Rofi. |
+| **`waybar/`** | Barra superior modular con módulos de workspaces, Pomodoro, indicador de bases de datos activas (`db-status.sh`), música (`mediaplayer.py`), clima (`weather.py`), Wi-Fi, Bluetooth y menú de apagado en Rofi. |
 | **`rofi/`** | Lanzador de aplicaciones y menús interactivos con temas intercambiables (`modern`, `omori`, `eink`, `iggy`). |
 | **`kitty/`** | Emulador de terminal ligero con paleta sincronizada y recarga en vivo (`SIGUSR1`). |
 | **`nvim/`** | Configuración de **Neovim** basada en **NvChad v2.5 + Lazy.nvim** con LSP (`rust_analyzer`, `clangd`, `pyright`, `ts_ls`, `html`, `cssls`), depuración DAP (`debugpy`, `codelldb`), Git (`diffview.nvim`), proyectos (`project.nvim`) e integración IA. |
 | **`tmux/`** | Multiplexor de terminal con prefijo `Ctrl + a`, navegación Vim, portapapeles Wayland (`wl-copy`) y barra sincronizada con el tema. |
-| **`zsh/`** | Perfil modular (`dev-profile.zsh`) con *lazy-load* de NVM, historial compartido y alias modernos (`eza`, `bat`, `zoxide`, `fzf`, Docker, Git, Cloud). |
+| **`zsh/`** | Perfil modular (`dev-profile.zsh`) con *lazy-load* de NVM, `ssh-agent` persistente (`ssh-unlock`), atajos de bases de datos (`dbstart`/`dbstop`/`dbstatus`/`dbmenu`), historial compartido y alias modernos (`eza`, `bat`, `zoxide`, `fzf`, Docker, Git, Cloud). |
 | **`dunst/`** | Notificaciones minimalistas generadas desde la paleta activa. |
 | **`fastfetch/`** | Configuración compacta de `fastfetch` pensada para pantallas `1366x768`, con colores dinámicos. |
 | **`btop/`** | Tema sincronizado (`dotfiles.theme`) y configuración ligera para `btop`. |
@@ -32,6 +32,7 @@ Un único script ([`themes/apply-theme.sh`](themes/apply-theme.sh)) lee una pale
 | **`install.sh`** | Genera los archivos del tema activo y crea los *symlinks* hacia `~/.config/` y `~/.tmux.conf` (respaldando cualquier carpeta existente en `.bak`). |
 | **`setup-theme-and-fonts.sh`** | Instala fuentes Nerd Fonts y ajustes base de apariencia. |
 | **`setup-dev-cloud.sh`** | Instala herramientas opcionales de desarrollo y Cloud (`fzf`, plugins de Zsh, `jq`, `awscli2`, `kubectl`, etc.). |
+| **`setup-dev-polkit.sh`** | Instala (o revierte con `--uninstall`) una regla local de Polkit para iniciar/detener BDs locales y Docker sin pedir contraseña cada vez. |
 | **`setup-rice-extras.sh`** | Instala utilidades ligeras opcionales para personalización (`btop`, `cava`, `swaync`, `swww`). |
 | **`apply-opt.sh`** | Aplica optimizaciones de sistema para portátil Intel HD 620 / 8 GB RAM (ZRAM `sysctl`, flags `i915` y utilidades OCR/QR/Polkit). |
 
@@ -56,6 +57,9 @@ hyprctl reload && pkill -SIGUSR2 waybar
 ```bash
 # Herramientas Fullstack / Cloud (fzf, plugins Zsh, jq, etc.)
 sudo bash ~/dotfiles/setup-dev-cloud.sh
+
+# Regla local Polkit para iniciar/detener BDs y Docker sin contraseña
+sudo bash ~/dotfiles/setup-dev-polkit.sh
 
 # Extras de personalización (btop, cava, swaync, swww)
 sudo bash ~/dotfiles/setup-rice-extras.sh
