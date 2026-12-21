@@ -42,6 +42,7 @@
     show_indicators = yes
 
     enable_recursive_icon_lookup = true
+    icon_theme = "Papirus-Dark, Adwaita"
     icon_position = left
     min_icon_size = 24
     max_icon_size = 42

@@ -44,22 +44,24 @@ write_atomic() {
 }
 
 # -----------------------------------------------------------------------------
-# 1. Hyprland colors.conf
+# 1. Hyprland colors.lua (Hyprland 0.57+)
 # -----------------------------------------------------------------------------
-write_atomic "$DOTFILES/hypr/colors.conf" <<EOF
-# Generado automáticamente por themes/apply-theme.sh — Tema: $THEME_NAME
-\$theme_name = $THEME_NAME
-\$bg = rgb($(hex_strip "$BG"))
-\$bg_alt = rgb($(hex_strip "$BG_ALT"))
-\$surface = rgb($(hex_strip "$SURFACE"))
-\$fg = rgb($(hex_strip "$FG"))
-\$fg_dim = rgb($(hex_strip "$FG_DIM"))
-\$accent = rgb($(hex_strip "$ACCENT"))
-\$accent_alt = rgb($(hex_strip "$ACCENT_ALT"))
-\$urgent = rgb($(hex_strip "$URGENT"))
-\$border_active = rgba(${HYPR_ACTIVE_1}) rgba(${HYPR_ACTIVE_2}) 45deg
-\$border_inactive = rgba(${HYPR_INACTIVE})
-\$shadow_color = rgba(${HYPR_SHADOW})
+write_atomic "$DOTFILES/hypr/colors.lua" <<EOF
+-- Generado automáticamente por themes/apply-theme.sh — Tema: $THEME_NAME
+return {
+    theme_name      = "$THEME_NAME",
+    bg              = "rgb($(hex_strip "$BG"))",
+    bg_alt          = "rgb($(hex_strip "$BG_ALT"))",
+    surface         = "rgb($(hex_strip "$SURFACE"))",
+    fg              = "rgb($(hex_strip "$FG"))",
+    fg_dim          = "rgb($(hex_strip "$FG_DIM"))",
+    accent          = "rgb($(hex_strip "$ACCENT"))",
+    accent_alt      = "rgb($(hex_strip "$ACCENT_ALT"))",
+    urgent          = "rgb($(hex_strip "$URGENT"))",
+    border_active   = { colors = { "rgba(${HYPR_ACTIVE_1})", "rgba(${HYPR_ACTIVE_2})" }, angle = 45 },
+    border_inactive = "rgba(${HYPR_INACTIVE})",
+    shadow_color    = "rgba(${HYPR_SHADOW})",
+}
 EOF
 
 # -----------------------------------------------------------------------------
@@ -212,6 +214,7 @@ write_atomic "$DOTFILES/dunst/dunstrc" <<EOF
     show_indicators = yes
 
     enable_recursive_icon_lookup = true
+    icon_theme = "Papirus-Dark, Adwaita"
     icon_position = left
     min_icon_size = 24
     max_icon_size = 42
@@ -288,21 +291,31 @@ write_atomic "$DOTFILES/hypr/hyprlock-colors.conf" <<EOF
 EOF
 
 # -----------------------------------------------------------------------------
-# 8. Neovim (NvChad base46 theme + NvDash accent)
+# 8. Neovim (LazyVim colorscheme)
 # -----------------------------------------------------------------------------
 if [ -z "${NVIM_THEME:-}" ]; then
     case "$THEME_ID" in
         catppuccin-mocha) NVIM_THEME="catppuccin" ;;
-        gruvbox-material) NVIM_THEME="gruvbox_material" ;;
+        gruvbox-material) NVIM_THEME="gruvbox-material" ;;
         nord-frost)       NVIM_THEME="nord" ;;
-        rose-pine)        NVIM_THEME="rosepine" ;;
-        tokyo-night|midnight-purple|*) NVIM_THEME="tokyonight" ;;
+        rose-pine)        NVIM_THEME="rose-pine" ;;
+        midnight-purple)  NVIM_THEME="tokyonight-night" ;;
+        tokyo-night|*)    NVIM_THEME="tokyonight" ;;
     esac
 fi
 
-if [ -f "$DOTFILES/nvim/lua/chadrc.lua" ]; then
-    sed -i -E "s|^([[:space:]]*theme[[:space:]]*=[[:space:]]*\")[^\"]+(\",?)|\1${NVIM_THEME}\2|" "$DOTFILES/nvim/lua/chadrc.lua"
-    sed -i -E "s|(NvDashAscii[[:space:]]*=[[:space:]]*\{[[:space:]]*fg[[:space:]]*=[[:space:]]*\")[^\"]+(\"[[:space:]]*\})|\1${ACCENT}\2|" "$DOTFILES/nvim/lua/chadrc.lua"
+if [ -d "$DOTFILES/nvim/lua/plugins" ]; then
+    write_atomic "$DOTFILES/nvim/lua/plugins/theme-active.lua" <<EOF
+-- Generado automáticamente por themes/apply-theme.sh — Tema: $THEME_NAME
+return {
+  {
+    "LazyVim/LazyVim",
+    opts = {
+      colorscheme = "${NVIM_THEME}",
+    },
+  },
+}
+EOF
 fi
 
 # -----------------------------------------------------------------------------
@@ -480,10 +493,7 @@ if [ "$NO_RELOAD" != "--no-reload" ]; then
         tmux source-file "$HOME/.tmux.conf" >/dev/null 2>&1 || true
     fi
 
-    # Neovim base46 (recompilar highlights en segundo plano)
-    if command -v nvim >/dev/null 2>&1 && [ -f "$DOTFILES/nvim/lua/chadrc.lua" ]; then
-        nohup nvim --headless "+lua require('base46').load_all_highlights()" +qa >/dev/null 2>&1 &
-    fi
+    # Neovim: el nuevo colorscheme se aplica automáticamente al abrir LazyVim (lua/plugins/theme-active.lua)
 
     # Notificación de confirmación
     if command -v notify-send >/dev/null 2>&1 && [ -n "${WAYLAND_DISPLAY:-}" ]; then

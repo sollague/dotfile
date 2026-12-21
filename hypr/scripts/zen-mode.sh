@@ -8,15 +8,20 @@ set -euo pipefail
 STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/hypr-zen-mode"
 
 if [ ! -f "$STATE_FILE" ]; then
-    hyprctl --batch "\
-        keyword animations:enabled 0;\
-        keyword decoration:shadow:enabled 0;\
-        keyword decoration:blur:enabled 0;\
-        keyword decoration:rounding 0;\
-        keyword decoration:dim_inactive 0;\
-        keyword general:gaps_in 0;\
-        keyword general:gaps_out 0;\
-        keyword general:border_size 1" >/dev/null
+    hyprctl eval 'hl.config({
+        animations = { enabled = false },
+        decoration = {
+            rounding = 0,
+            dim_inactive = false,
+            shadow = { enabled = false },
+            blur = { enabled = false },
+        },
+        general = {
+            gaps_in = 0,
+            gaps_out = 0,
+            border_size = 1,
+        },
+    })' >/dev/null
 
     # Ocultar Waybar para aprovechar toda la altura de pantalla
     pkill -SIGUSR1 waybar 2>/dev/null || true

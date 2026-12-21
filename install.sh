@@ -16,8 +16,8 @@ echo ""
 
 # Asegurar permisos de ejecución en scripts
 chmod +x "$DOTFILES"/themes/apply-theme.sh 2>/dev/null || true
-chmod +x "$DOTFILES"/hypr/scripts/*.sh 2>/dev/null || true
-chmod +x "$DOTFILES"/waybar/scripts/*.sh 2>/dev/null || true
+chmod +x "$DOTFILES"/hypr/scripts/*.sh "$DOTFILES"/hypr/scripts/*.py "$DOTFILES"/hypr/scripts/volume "$DOTFILES"/hypr/scripts/brightness 2>/dev/null || true
+chmod +x "$DOTFILES"/waybar/scripts/*.sh "$DOTFILES"/waybar/scripts/*.py "$DOTFILES"/waybar/scripts/rofi-bluetooth "$DOTFILES"/waybar/scripts/power-menu/powermenu.sh 2>/dev/null || true
 
 # Asegurar que exista un tema generado antes de enlazar
 ACTIVE_THEME="midnight-purple"

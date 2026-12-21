@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# scratchpad.sh — Scratchpads dedicados (Special Workspaces) para Hyprland
+# scratchpad.sh — Scratchpads dedicados (Special Workspaces) para Hyprland 0.57+
 # Uso: scratchpad.sh <notes|monitor|music|files>
 # =============================================================================
 set -euo pipefail
@@ -18,16 +18,27 @@ sys.exit(0 if any(c.get("workspace", {}).get("name") == ws for c in clients) els
 ' "$ws"
 }
 
+spawn_special() {
+    local ws="$1"
+    local size="$2"
+    local cmd="$3"
+    hyprctl dispatch "hl.dsp.exec_cmd('${cmd}', { workspace = 'special:${ws} silent', float = true, center = true, size = '${size}' })" >/dev/null
+}
+
+toggle_special() {
+    hyprctl dispatch "hl.dsp.workspace.toggle_special('$1')" >/dev/null
+}
+
 case "$NAME" in
     notes)
         if ! has_window_in_special "notes"; then
             mkdir -p "$HOME/Notas"
             NOTE_FILE="$HOME/Notas/quick-notes.md"
             [ -f "$NOTE_FILE" ] || printf '# Notas rápidas\n\n' > "$NOTE_FILE"
-            hyprctl dispatch exec "[workspace special:notes silent; float; center; size 72% 76%] kitty --class scratch-notes nvim $NOTE_FILE"
+            spawn_special "notes" "72% 76%" "kitty --class scratch-notes nvim ${NOTE_FILE}"
             sleep 0.15
         fi
-        hyprctl dispatch togglespecialworkspace notes
+        toggle_special "notes"
         ;;
 
     monitor)
@@ -39,39 +50,39 @@ case "$NAME" in
             else
                 MON_CMD="top"
             fi
-            hyprctl dispatch exec "[workspace special:monitor silent; float; center; size 80% 78%] kitty --class scratch-monitor $MON_CMD"
+            spawn_special "monitor" "80% 78%" "kitty --class scratch-monitor ${MON_CMD}"
             sleep 0.15
         fi
-        hyprctl dispatch togglespecialworkspace monitor
+        toggle_special "monitor"
         ;;
 
     music)
         if ! has_window_in_special "music"; then
             if command -v ncspot >/dev/null 2>&1; then
-                hyprctl dispatch exec "[workspace special:music silent; float; center; size 76% 74%] kitty --class scratch-music ncspot"
+                spawn_special "music" "76% 74%" "kitty --class scratch-music ncspot"
             elif command -v flatpak >/dev/null 2>&1 && flatpak info io.github.hrkfdn.ncspot >/dev/null 2>&1; then
-                hyprctl dispatch exec "[workspace special:music silent; float; center; size 76% 74%] kitty --class scratch-music flatpak run io.github.hrkfdn.ncspot"
+                spawn_special "music" "76% 74%" "kitty --class scratch-music flatpak run io.github.hrkfdn.ncspot"
             elif command -v flatpak >/dev/null 2>&1 && flatpak info com.spotify.Client >/dev/null 2>&1; then
-                hyprctl dispatch exec "[workspace special:music silent; float; center; size 82% 80%] flatpak run com.spotify.Client"
+                spawn_special "music" "82% 80%" "flatpak run com.spotify.Client"
             else
                 notify-send -u low "Scratchpad Música" "Instala ncspot o Spotify para usar este scratchpad."
                 exit 0
             fi
             sleep 0.2
         fi
-        hyprctl dispatch togglespecialworkspace music
+        toggle_special "music"
         ;;
 
     files)
         if ! has_window_in_special "files"; then
             if command -v yazi >/dev/null 2>&1; then
-                hyprctl dispatch exec "[workspace special:files silent; float; center; size 78% 76%] kitty --class scratch-files yazi"
+                spawn_special "files" "78% 76%" "kitty --class scratch-files yazi"
             else
-                hyprctl dispatch exec "[workspace special:files silent; float; center; size 78% 76%] thunar"
+                spawn_special "files" "78% 76%" "thunar"
             fi
             sleep 0.15
         fi
-        hyprctl dispatch togglespecialworkspace files
+        toggle_special "files"
         ;;
 
     *)

@@ -16,9 +16,9 @@ Un único script ([`themes/apply-theme.sh`](themes/apply-theme.sh)) lee una pale
 
 | Carpeta / Script | Qué contiene y para qué sirve |
 | :--- | :--- |
-| **`hypr/`** | Configuración de **Hyprland** (`hyprland.conf`), bloqueo **Hyprlock** (con batería dual ThinkPad, música vía `playerctl` e indicador de `CapsLock`), inactividad **Hypridle** y scripts de productividad (`theme-picker`, `dev-launcher`, `zen-mode`, `keybinds-help`, `scratchpad`, `color-picker` con contraste WCAG AA/AAA, `ocr`, `qr-scan`, `screenshot-edit`, `wallpaper-picker`, `monitor-mode`, `night-light`, `battery-notify`). |
+| **`hypr/`** | Configuración de **Hyprland 0.57+ (Lua)** (`hyprland.lua` + `colors.lua`), bloqueo **Hyprlock** (con batería dual ThinkPad, música vía `playerctl` e indicador de `CapsLock`), inactividad **Hypridle** y scripts de productividad (`theme-picker`, `dev-launcher`, `zen-mode`, `keybinds-help`, `scratchpad`, `color-picker` con contraste WCAG AA/AAA, `ocr`, `qr-scan`, `screenshot-edit`, `wallpaper-picker`, `monitor-mode`, `night-light`, `battery-notify`). |
 | **`themes/`** | Motor de temas (`apply-theme.sh`), estado activo (`current`) y paletas (`palettes/*.env`). |
-| **`waybar/`** | Barra superior modular con módulos de workspaces, Pomodoro, indicador de bases de datos activas (`db-status.sh`), música (`mediaplayer.py`), clima (`weather.py`), Wi-Fi, Bluetooth y menú de apagado en Rofi. |
+| **`waybar/`** | Barra superior modular con módulos de workspaces, Pomodoro, indicador de bases de datos activas (`db-status.sh`), batería de dispositivos Bluetooth (`bt-battery.sh`), música (`mediaplayer.py`), clima (`weather.py`), Wi-Fi, Bluetooth y menú de apagado en Rofi. |
 | **`rofi/`** | Lanzador de aplicaciones y menús interactivos con temas intercambiables (`modern`, `omori`, `eink`, `iggy`). |
 | **`kitty/`** | Emulador de terminal ligero con paleta sincronizada y recarga en vivo (`SIGUSR1`). |
 | **`nvim/`** | Configuración de **Neovim** basada en **NvChad v2.5 + Lazy.nvim** con LSP (`rust_analyzer`, `clangd`, `pyright`, `ts_ls`, `html`, `cssls`), depuración DAP (`debugpy`, `codelldb`), Git (`diffview.nvim`), proyectos (`project.nvim`) e integración IA. |

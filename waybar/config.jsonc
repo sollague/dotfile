@@ -29,6 +29,7 @@
         "backlight",
         "battery",
         "power-profiles-daemon",
+        "custom/bt-battery",
         "bluetooth",
         "network",
         "custom/power-menu"
@@ -193,6 +194,7 @@
         "tooltip-format": "Bluetooth: {status}\n{num_connections} conectado(s)",
         "tooltip-format-connected": "Bluetooth conectado:\n{device_enumerate}",
         "tooltip-format-enumerate-connected": "• {device_alias}",
+        "tooltip-format-enumerate-connected-battery": "• {device_alias} ({device_battery_percentage}%)",
         "on-click": "~/.config/waybar/scripts/rofi-bluetooth",
         "on-click-right": "blueman-manager"
     },
@@ -208,6 +210,16 @@
         "tooltip-format-ethernet": "Ethernet: {ifname}\nIP: {ipaddr}",
         "on-click": "~/.config/waybar/scripts/rofi-wifi-menu.sh",
         "on-click-right": "nm-connection-editor"
+    },
+
+    "custom/bt-battery": {
+        "exec": "~/.config/waybar/scripts/bt-battery.sh",
+        "return-type": "json",
+        "interval": 15,
+        "signal": 10,
+        "on-click": "~/.config/waybar/scripts/rofi-bluetooth",
+        "on-click-right": "pkill -RTMIN+10 waybar",
+        "on-click-middle": "blueman-manager"
     },
 
     "custom/db-status": {
